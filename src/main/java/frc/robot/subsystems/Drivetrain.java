@@ -8,6 +8,8 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import choreo.trajectory.SwerveSample;
 import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.generated.CommandSwerveDrivetrain;
@@ -33,13 +35,22 @@ public class Drivetrain extends CommandSwerveDrivetrain {
             TunerConstants.FrontRight,
             TunerConstants.BackLeft,
             TunerConstants.BackRight
+        
         );
 
         this.inputX = () -> -controller.getLeftY();
         this.inputY = () -> -controller.getLeftX();
         this.inputRotation = () -> -controller.getRightX();
-        m_pathThetaController.enableContinuousInput(-Math.PI, Math.PI);
-    }
+        headingController.enableContinuousInput(-Math.PI, Math.PI);
+
+        SmartDashboard.putData("Field", field);
+}
+
+@Override
+public void periodic() {
+    super.periodic();   // keep this, it sets the alliance perspective
+    field.setRobotPose(getState().Pose);
+}
 
     // for choreo
     private final PIDController xController = new PIDController(10, 0, 0);
@@ -78,4 +89,6 @@ public class Drivetrain extends CommandSwerveDrivetrain {
         return runOnce(this::seedFieldCentric);
     }
 
+
+    private final Field2d field = new Field2d();
 }
